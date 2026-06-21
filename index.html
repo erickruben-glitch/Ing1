@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cambridge English x Duolingo Deluxe</title>
+    <style>
+        :root {
+            --duo-green: #58cc02;
+            --duo-green-shadow: #46a302;
+            --duo-blue: #1cb0f6;
+            --duo-blue-shadow: #1899d6;
+            --duo-card-bg: #ffffff;
+            --duo-text-dark: #3c3c3c;
+            --duo-text-light: #afafaf;
+            --duo-border: #e5e5e5;
+            --duo-bg: #ffffff;
+            --success-bg: #d7ffb7;
+            --success-text: #58a700;
+            --danger-bg: #ffdfe0;
+            --danger-text: #ea2b2b;
+        }
+
+        body {
+            font-family: 'DIN Round Pro', 'Segoe UI', -apple-system, sans-serif;
+            background-color: var(--duo-bg);
+            color: var(--duo-text-dark);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 600px;
+            margin-top: 20px;
+        }
+
+        /* Barra de Pestañas Estilo Duolingo */
+        .tabs-container {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            width: 100%;
+            padding-bottom: 10px;
+            margin-bottom: 25px;
+            scrollbar-width: none;
+        }
+        .tabs-container::-webkit-scrollbar { display: none; }
+
+        .tab-btn {
+            background: white;
+            border: 2px solid var(--duo-border);
+            border-bottom: 4px solid var(--duo-border);
+            border-radius: 12px;
+            padding: 10px 16px;
+            font-size: 14px;
+            font-weight: 700;
+            color: #777;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.1s ease;
+        }
+        .tab-btn:hover { background: #f7f7f7; }
+        .tab-btn.active {
+            color: var(--duo-blue);
+            border-color: var(--duo-blue);
+            border-bottom: 4px solid var(--duo-blue-shadow);
+        }
+
+        /* Barra de Estado Superior */
+        .top-status {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        .progress-bar-wrapper {
+            flex: 1;
+            background: var(--duo-border);
+            height: 16px;
+            border-radius: 99px;
+            overflow: hidden;
+        }
+        .progress-bar-fill {
+            background: var(--duo-green);
+            height: 100%;
+            width: 0%;
+            border-radius: 99px;
+            transition: width 0.3s ease;
+        }
+        .streak-counter {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-weight: 700;
+            font-size: 18px;
+            color: #ff9600;
+        }
+
+        /* Tarjeta de Contenido */
+        .card {
+            background: var(--duo-card-bg);
+            border: 2px solid var(--duo-border);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+
+        .mode-hint {
+            color: var(--duo-text-light);
+            font-weight: 700;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            margin-bottom: 10px;
+        }
+
+        .question-text {
+            font-size: 24px;
+            font-weight: 700;
+            line-height: 1.4;
+            margin-bottom: 25px;
+        }
+
+        .input-wrapper {
+            display: flex;
+            gap: 12px;
+            width: 100%;
+        }
+
+        input[type="text"] {
+            flex: 1;
+            background: #f7f7f7;
+            border: 2px solid var(--duo-border);
+            border-radius: 16px;
+            padding: 16px;
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--duo-text-dark);
+            outline: none;
+            transition: all 0.1s;
+        }
+        input[type="text"]:focus {
+            background: white;
+            border-color: var(--duo-blue);
+        }
+
+        /* Botón 3D Duolingo */
+        .duo-btn {
+            background: var(--duo-green);
+            color: white;
+            border: none;
+            border-bottom: 4px solid var(--duo-green-shadow);
+            border-radius: 16px;
+            padding: 16px 32px;
+            font-size: 16px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            cursor: pointer;
+            transition: all 0.1s ease;
+        }
+        .duo-btn:active {
+            border-bottom-width: 0px;
+            transform: translateY(4px);
+        }
+        .duo-btn:disabled {
+            background: #e5e5e5;
+            border-bottom: 4px solid #ccc;
+            color: #aaa;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        /* Banner de Retroalimentación Inferior */
+        .feedback-banner {
+            border-radius: 20px;
+            padding: 20px;
+            margin-top: 15px;
+            display: none;
+        }
+
+        .feedback-banner.correct {
+            display: block;
+            background-color: var(--success-bg);
+            color: var(--success-text);
+            border: 2px solid #b8f28b;
+        }
+        .feedback-banner.incorrect {
+            display: block;
+            background-color: var(--danger-bg);
+            color: var(--danger-text);
+            border: 2px solid #ffc1c2;
+        }
+
+        .feedback-title {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .feedback-text {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+
+        .skip-btn {
+            background: white;
+            color: var(--danger-text);
+            border: 2px solid var(--danger-text);
+            border-bottom: 4px solid #b81d1d;
+            border-radius: 12px;
+            padding: 8px 16px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .skip-btn:active {
+            border-bottom-width: 0px;
+            transform: translateY(4px);
+        }
+
+        .reset-link {
+            text-align: center;
+            margin-top: 30px;
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--duo-text-light);
+            text-decoration: none;
+            cursor: pointer;
+            display: block;
+        }
+        .reset-link:hover { color: var(--danger-text); }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="tabs-container">
+            <button class="tab-btn active" onclick="switchMode('esp_to_inf')">1. Infinitive</button>
+            <button class="tab-btn" onclick="switchMode('inf_to_past')">2. Past Simple</button>
+            <button class="tab-btn" onclick="switchMode('past_to_part')">3. Participle</button>
+            <button class="tab-btn" onclick="switchMode('complete_sentence')">4. Sentences</button>
+            <button class="tab-btn" onclick="switchMode('pronounce')">5. -ED Sound</button>
+        </div>
+
+        <div class="top-status">
+            <div class="progress-bar-wrapper">
+                <div id="progress-fill" class="progress-bar-fill"></div>
+            </div>
+            <div class="streak-counter">🔥 <span id="score-display">0</span></div>
+        </div>
+
+        <div class="card">
+            <div id="mode-title" class="mode-hint">INICIANDO SIMULADOR...</div>
+            <div id="question-text" class="question-text">Preparando tu primera pregunta...</div>
+
+            <div class="input-wrapper">
+                <input type="text" id="user-input" placeholder="Escribe tu respuesta..." autocomplete="off">
+                <button class="duo-btn" id="submit-btn" onclick="checkAnswer()">Comprobar</button>
+            </div>
+        </div>
+
+        <div id="feedback-box" class="feedback-banner"></div>
+        <span class="reset-link" onclick="resetScore()">Reiniciar racha actual</span>
+    </div>
+
+    <script>
+        // BASE DE DATOS TOTALMENTE ESTABLECIDA
+        const verbsData = {
+            irregulars: [
+                {inf: "arise", past: "arose", part: "arisen", esp: "surgir"},
+                {inf: "awake", past: "awoke", part: "awoken", esp: "despertarse"},
+                {inf: "be", past: "was", part: "been", esp: "ser / estar"},
+                {inf: "bear", past: "bore", part: "born", esp: "soportar"},
+                {inf: "beat", past: "beat", part: "beaten", esp: "golpear"},
+                {inf: "become", past: "became", part: "become", esp: "llegar a ser"},
+                {inf: "begin", past: "began", part: "begun", esp: "empezar"},
+                {inf: "bend", past: "bent", part: "bent", esp: "doblar"},
+                {inf: "bet", past: "bet", part: "bet", esp: "apostar"},
+                {inf: "bind", past: "bound", part: "bound", esp: "atar"},
+                {inf: "bid", past: "bid", part: "bid", esp: "pujar"},
+                {inf: "bite", past: "bit", part: "bitten", esp: "morder"},
+                {inf: "bleed", past: "bled", part: "bled", esp: "sangrar"},
+                {inf: "blow", past: "blew", part: "blown", esp: "soplar"},
+                {inf: "break", past: "broke", part: "broken", esp: "romper"},
+                {inf: "breed", past: "bred", part: "bred", esp: "criar"},
+                {inf: "bring", past: "brought", part: "brought", esp: "traer"},
+                {inf: "broadcast", past: "broadcast", part: "broadcast", esp: "radiar"},
+                {inf: "build", past: "built", part: "built", esp: "edificar"},
+                {inf: "burn", past: "burnt", part: "burnt", esp: "quemar"},
+                {inf: "burst", past: "burst", part: "burst", esp: "reventar"},
+                {inf: "buy", past: "bought", part: "bought", esp: "comprar"},
+                {inf: "cast", past: "cast", part: "cast", esp: "arrojar"},
+                {inf: "catch", past: "caught", part: "caught", esp: "coger"},
+                {inf: "come", past: "came", part: "come", esp: "venir"},
+                {inf: "cost", past: "cost", part: "cost", esp: "costar"},
+                {inf: "cut", past: "cut", part: "cut", esp: "cortar"},
+                {inf: "choose", past: "chose", part: "chosen", esp: "elegir"},
+                {inf: "cling", past: "clung", part: "clung", esp: "agarrarse"},
+                {inf: "creep", past: "crept", part: "crept", esp: "arrastrarse"},
+                {inf: "deal", past: "dealt", part: "dealt", esp: "tratar"},
+                {inf: "dig", past: "dug", part: "dug", esp: "cavar"},
+                {inf: "do", past: "did", part: "done", esp: "hacer"},
+                {inf: "draw", past: "drew", part: "drawn", esp: "dibujar"},
+                {inf: "dream", past: "dreamt", part: "dreamt", esp: "soñar"},
+                {inf: "drink", past: "drank", part: "drunk", esp: "beber"},
+                {inf: "drive", past: "drove", part: "driven", esp: "conducir"},
+                {inf: "eat", past: "ate", part: "eaten", esp: "comer"},
+                {inf: "fall", past: "fell", part: "fallen", esp: "caer"},
+                {inf: "feed", past: "fed", part: "fed", esp: "alimentar"},
+                {inf: "feel", past: "felt", part: "felt", esp: "sentir"},
+                {inf: "fight", past: "fought", part: "fought", esp: "luchar"},
+                {inf: "find", past: "found", part: "found", esp: "encontrar"},
+                {inf: "flee", past: "fled", part: "fled", esp: "huir"},
+                {inf: "fly", past: "flew", part: "flown", esp: "volar"},
+                {inf: "forbid", past: "forbade", part: "forbidden", esp: "prohibir"},
+                {inf: "forget", past: "forgot", part: "forgotten", esp: "olvidar"},
+                {inf: "forgive", past: "forgave", part: "forgiven", esp: "perdonar"},
+                {inf: "freeze", past: "froze", part: "frozen", esp: "helar"},
+                {inf: "get", past: "got", part: "got", esp: "obtener"},
+                {inf: "give", past: "gave", part: "given", esp: "dar"},
+                {inf: "go", past: "went", part: "gone", esp: "ir"},
+                {inf: "grow", past: "grew", part: "grown", esp: "crecer"},
+                {inf: "grind", past: "ground", part: "ground", esp: "moler"},
+                {inf: "hang", past: "hung", part: "hung", esp: "colgar"},
+                {inf: "have", past: "had", part: "had", esp: "tener"},
+                {inf: "hear", past: "heard", part: "heard", esp: "oir"},
+                {inf: "hide", past: "hid", part: "hidden", esp: "ocultar"},
+                {inf: "hit", past: "hit", part: "hit", esp: "golpear"},
+                {inf: "hold", past: "held", part: "held", esp: "agarrar"},
+                {inf: "hurt", past: "hurt", part: "hurt", esp: "herir"},
+                {inf: "keep", past: "kept", part: "kept", esp: "conservar"},
+                {inf: "know", past: "knew", part: "known", esp: "saber / conocer"},
+                {inf: "kneel", past: "knelt", part: "knelt", esp: "arrodillarse"},
+                {inf: "knit", past: "knit", part: "knit", esp: "hacer punto"},
+                {inf: "lay", past: "laid", part: "laid", esp: "poner"},
+                {inf: "lead", past: "led", part: "led", esp: "conducir"},
+                {inf: "lean", past: "leant", part: "leant", esp: "apoyarse"},
+                {inf: "leap", past: "leapt", part: "leapt", esp: "brincar"},
+                {inf: "learn", past: "learnt", part: "learnt", esp: "aprender"},
+                {inf: "leave", past: "left", part: "left", esp: "dejar"},
+                {inf: "lend", past: "lent", part: "lent", esp: "prestar"},
+                {inf: "let", past: "let", part: "let", esp: "permitir"},
+                {inf: "lie", past: "lay", part: "lain", esp: "echarse"},
+                {inf: "light", past: "lit", part: "lit", esp: "encender"},
+                {inf: "lose", past: "lost", part: "lost", esp: "perder"},
+                {inf: "make", past: "made", part: "made", esp: "hacer"},
+                {inf: "mean", past: "meant", part: "meant", esp: "significar"},
+                {inf: "meet", past: "met", part: "met", esp: "encontrar"},
+                {inf: "mistake", past: "mistook", part: "mistaken", esp: "equivocar"},
+                {inf: "overcome", past: "overcame", part: "overcome", esp: "vencer"},
+                {inf: "pay", past: "paid", part: "paid", esp: "pagar"},
+                {inf: "put", past: "put", part: "put", esp: "poner"},
+                {inf: "read", past: "read", part: "read", esp: "leer"},
+                {inf: "ride", past: "rode", part: "ridden", esp: "montar"},
+                {inf: "ring", past: "rang", part: "rung", esp: "llamar"},
+                {inf: "rise", past: "rose", part: "risen", esp: "levantarse"},
+                {inf: "run", past: "ran", part: "run", esp: "correr"},
+                {inf: "say", past: "said", part: "said", esp: "decir"},
+                {inf: "see", past: "saw", part: "seen", esp: "ver"},
+                {inf: "seek", past: "sought", part: "sought", esp: "buscar"},
+                {inf: "sell", past: "sold", part: "sold", esp: "vender"},
+                {inf: "send", past: "sent", part: "sent", esp: "enviar"},
+                {inf: "set", past: "set", part: "set", esp: "poner"},
+                {inf: "sew", past: "sewed", part: "sewn", esp: "coser"},
+                {inf: "shake", past: "shook", part: "shaken", esp: "sacudir"},
+                {inf: "shear", past: "shore", part: "shorn", esp: "esquilar"},
+                {inf: "shine", past: "shone", part: "shone", esp: "brillar"},
+                {inf: "shoot", past: "shot", part: "shot", esp: "disparar"},
+                {inf: "show", past: "showed", part: "shown", esp: "mostrar"},
+                {inf: "shrink", past: "shrank", part: "shrunk", esp: "encogerse"},
+                {inf: "shut", past: "shut", part: "shut", esp: "cerrar"},
+                {inf: "sing", past: "sang", part: "sung", esp: "cantar"},
+                {inf: "sink", past: "sank", part: "sunk", esp: "hundir"},
+                {inf: "sit", past: "sat", part: "sat", esp: "sentarse"},
+                {inf: "sleep", past: "slept", part: "slept", esp: "dormir"},
+                {inf: "slide", past: "slid", part: "slid", esp: "resbalar"},
+                {inf: "smell", past: "smelt", part: "smelt", esp: "oler"},
+                {inf: "sow", past: "sowed", part: "sown", esp: "sembrar"},
+                {inf: "speak", past: "spoke", part: "spoken", esp: "hablar"},
+                {inf: "speed", past: "sped", part: "sped", esp: "acelerar"},
+                {inf: "spell", past: "spelt", part: "spelt", esp: "deletrear"},
+                {inf: "spend", past: "spent", part: "spent", esp: "gastar"},
+                {inf: "spill", past: "spilt", part: "spilt", esp: "derramar"},
+                {inf: "spin", past: "spun", part: "spun", esp: "hilar"},
+                {inf: "spit", past: "spat", part: "spat", esp: "escupir"},
+                {inf: "split", past: "split", part: "split", esp: "partir"},
+                {inf: "spoil", past: "spoilt", part: "spoilt", esp: "estropear"},
+                {inf: "spread", past: "spread", part: "spread", esp: "extender"},
+                {inf: "
+
